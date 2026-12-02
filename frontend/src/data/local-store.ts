@@ -29,6 +29,13 @@ function readStorage(): Record<string, EntryRow[]> {
 
 let cache: Record<string, EntryRow[]> | null = null
 
+// 其他标签页写入 entries 时作废内存缓存，保证跨窗口撤回等动作能读到最新状态。
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('storage', (event) => {
+    if (event.key === STORAGE_KEY) cache = null
+  })
+}
+
 export function allRows(): Record<string, EntryRow[]> {
   if (cache === null) {
     cache = readStorage()
@@ -38,6 +45,12 @@ export function allRows(): Record<string, EntryRow[]> {
 
 export function listRows(key: string): EntryRow[] {
   return allRows()[key] ?? []
+}
+
+/** 绕过内存缓存直接重读 localStorage：动作执行前必须核对当前最新状态。 */
+export function listRowsFresh(key: string): EntryRow[] {
+  cache = null
+  return listRows(key)
 }
 
 export function saveRows(key: string, rows: EntryRow[]): void {

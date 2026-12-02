@@ -31,6 +31,10 @@ export type PageResult = {
 export type ActionResult = {
   ok: boolean
   message: string
+  /** 失败原因码，例如 RECORD_WITHDRAWN 表示记录已在其他窗口被撤回 */
+  code?: string
+  /** 冲突时记录的当前状态 */
+  currentStatus?: string
 }
 
 export type OverviewResult = {
